@@ -1,5 +1,8 @@
 from picamera2 import Picamera2
 from picamera2.encoders import H264Encoder
+from pathlib import Path
+from datetime import datetime
+from libcamera import Transform
 
 class Camera:
 
@@ -11,11 +14,17 @@ class Camera:
 
     FPS = 30
     DITHERING = True
+    
+    PHOTO_PATH = "Captures/Photos"
+    VIDEO_PATH = "Captures/Videos"
+    
+    capturing = False
 
     def __init__(self):
         self.cam = Picamera2()
         self.config = None
         self.encoder = None
+        
 
     def configure_photo(self):
         self.stop()
@@ -28,7 +37,8 @@ class Camera:
             lores={
                 "size": self.PHOTO_PREVIEW_SIZE,
                 "format": "YUV420"
-            }
+            },
+            transform=Transform(hflip=True, vflip=True)
         )
 
         self.cam.configure(self.config)
@@ -44,7 +54,8 @@ class Camera:
             lores={
                 "size": self.VIDEO_PREVIEW_SIZE,
                 "format": "YUV420"
-            }
+            },
+            transform=Transform(hflip=True, vflip=True)
         )
 
         self.cam.configure(self.config)
@@ -61,20 +72,45 @@ class Camera:
     def capture_stream(self):
         return self.cam.capture_array("lores")
 
-    def capture_photo(self, path):
-        self.cam.capture_file(path)
+    def capture_photo(self):
+        if not self.capturing:
+            self.capturing = True
 
-    def start_recording(self, path):
+            try:
+                folder = Path(self.PHOTO_PATH)
+                folder.mkdir(parents=True, exist_ok=True)
+
+                timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
+                path = folder / f"photo_{timestamp}.jpg"
+
+                self.cam.capture_file(str(path))
+
+            finally:
+                self.capturing = False
+
+
+    def start_recording(self):
+        if self.encoder is not None:
+            return
+
+        Path(self.VIDEO_PATH).mkdir(parents=True, exist_ok=True)
+
+        timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
+        path = Path(self.VIDEO_PATH) / f"video_{timestamp}.h264"
+
         self.encoder = H264Encoder(bitrate=10_000_000)
 
-        self.cam.start_recording(
-            self.encoder,
-            path
-        )
+        try:
+            self.cam.start_recording(self.encoder, str(path))
+        except Exception:
+            self.encoder = None
+            raise
+
 
     def stop_recording(self):
-        self.cam.stop_recording()
-        self.encoder = None
+        if self.encoder is not None:
+            self.cam.stop_recording()
+            self.encoder = None
 
     def exit(self):
         self.stop()

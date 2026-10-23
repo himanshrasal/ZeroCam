@@ -1,10 +1,11 @@
 import RPi.GPIO as GPIO
 
-SHUTTER = 13
-UP = 16
-DOWN = 26
+SELECT = 12
+SHUTTER = 21
+UP = 5
+DOWN = 6
 LEFT = 20
-RIGHT = 21
+RIGHT = 16
 
 class Buttons:
     def __init__(self, app):

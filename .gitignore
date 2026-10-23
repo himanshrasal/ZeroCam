@@ -1,0 +1,27 @@
+# Python
+__pycache__/
+*.py[cod]
+
+# Virtual environments
+venv/
+.venv/
+
+# Photos and videos
+photos/
+videos/
+
+# Generated media
+*.jpg
+*.jpeg
+*.png
+*.h264
+*.mp4
+*.mkv
+
+# Logs / temporary files
+*.log
+*.tmp
+
+# Editors
+.vscode/
+.idea/

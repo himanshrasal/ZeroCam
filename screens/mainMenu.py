@@ -15,16 +15,13 @@ class MainMenu(Screen):
     def __init__(self, app):
         self.app = app
         self.selected = 0
-        self.scroll = 0
         
         self.items = ["Camera",
                       "Video",
-                      "Settings"]
-        
-    def enter(self):
-        self.draw()
+                      "Settings",
+                      "Dih"]
     
-    def draw(self):
+    def update(self):
         image = Image.new("1", (128, 64), 0)
         draw = ImageDraw.Draw(image)
                 
@@ -50,12 +47,13 @@ class MainMenu(Screen):
                 self.app.currentScreen = self.app.cameraScreen
                 self.app.currentScreen.enter()
     
+    def right(self):
+        self.shutter()
+    
     def up(self):
         self.selected = (self.selected -1) % len(self.items)
-        self.draw()
         
     def down(self):
         self.selected = (self.selected +1) % len(self.items)
-        self.draw()
     
     

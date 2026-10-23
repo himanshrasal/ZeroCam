@@ -1,10 +1,26 @@
 from screens.screen import Screen
-from PIL import Image, ImageDraw
-from datetime import datetime
+from PIL import Image, ImageDraw, ImageFont
+
+font = ImageFont.truetype(
+    "assets/fonts/CloisterBlackLight.ttf",
+    16
+)
+
+titleFont = ImageFont.truetype(
+    "assets/fonts/CloisterBlackLight.ttf",
+    20
+    )
 
 class CameraScreen(Screen):
     def __init__(self, app):
         self.app = app
+        
+        self.selected = 0
+        self.items = ("Camera",
+                      "Grid",
+                      "Flash")
+
+        self.gridOn = False
         
     def enter(self):
         self.app.camera.configure_photo()
@@ -16,36 +32,77 @@ class CameraScreen(Screen):
     def update(self):
         frame = self.app.camera.capture_stream()
 
-        # YUV420 contains the Y (brightness) plane first.
+        viewfinder = self.create_viewfinder(frame)
+
+        canvas = Image.new("1", (128, 64), 0)
+
+        viewfinderx = 4
+        viewfindery = 0
+
+        canvas.paste(viewfinder, (viewfinderx, viewfindery))
+
+        draw = ImageDraw.Draw(canvas)
+
+        if self.gridOn:
+            self.draw_grid(
+                draw,
+                viewfinderx,
+                viewfindery,
+                viewfinder.width,
+                viewfinder.height
+            )
+
+        self.ui(canvas)
+
+        self.app.display.show(canvas)
+    
+        
+    def ui(self, canvas):
+        label = Image.new("1", (64, 20), 0)
+        labelDraw = ImageDraw.Draw(label)
+        
+        labelDraw.text((32,10), f"{self.items[self.selected]}", fill=1, font=titleFont, anchor="mm")
+        
+        label = label.rotate(90, expand=True)
+        canvas.paste(label,(128-30, 0))
+        
+    def create_viewfinder(self, frame):
         frame = frame[:240, :320]
 
         image = Image.fromarray(frame)
+        image.thumbnail((85, 64))
 
-        # Fit the entire 4:3 image into 128x64.
-        image.thumbnail((128, 64))
-
-        # OLED canvas
-        canvas = Image.new("L", (128, 64), 0)
-
-        # Center image
-        x = (128 - image.width) // 2
-        y = (64 - image.height) // 2
-
-        canvas.paste(image, (x, y))
-
-        # Dither
-        image = canvas.convert(
+        return image.convert(
             "1",
             dither=Image.Dither.FLOYDSTEINBERG
         )
+        
+    def draw_grid(self, draw, x, y, w, h):
+        draw.line((x + w // 3, y, x + w // 3, y + h), fill=1)
+        draw.line((x + 2 * w // 3, y, x + 2 * w // 3, y + h), fill=1)
 
-        # UI overlay
-        draw = ImageDraw.Draw(image)
-
-        draw.text((2, 2), "PHOTO", fill=1)
-
-        self.app.display.show(image)
-    
+        draw.line((x, y + h // 3, x + w, y + h // 3), fill=1)
+        draw.line((x, y + 2 * h // 3, x + w, y + 2 * h // 3), fill=1)
+        
     def shutter(self):
-        timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
-        self.app.camera.capture_photo(f"photos/photo_{timestamp}.jpg")
+        self.app.camera.capture_photo()
+        
+    def up(self):
+        self.selected = (self.selected-1) % len(self.items)
+        
+    def down(self):
+        self.selected = (self.selected+1) % len(self.items)
+        
+    def left(self):
+        self.exit()
+        self.app.currentScreen = self.app.mainMenu
+        self.app.currentScreen.enter()
+        
+    def right(self):
+        match(self.items[self.selected]):
+            case "Camera":
+                self.app.camera.capture_photo()
+            case "Grid":
+                self.gridOn = not self.gridOn
+            case "Flash":
+                pass
