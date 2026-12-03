@@ -1,6 +1,7 @@
 
 from screens.screen import Screen
 from PIL import Image, ImageDraw, ImageFont
+from hardware.tones import TONES
 
 font = ImageFont.truetype("assets/fonts/CloisterBlackLight.ttf", 16)
 titleFont = ImageFont.truetype("assets/fonts/CloisterBlackLight.ttf", 20)
@@ -76,9 +77,11 @@ class MainMenu(Screen):
         self.dirty = True
 
     def up(self):
+        self.app.audio.play_sequence(TONES["navigate"])
         self.move_selection(-1)
 
     def down(self):
+        self.app.audio.play_sequence(TONES["navigate"])
         self.move_selection(1)
 
     def shutter(self):
@@ -95,3 +98,5 @@ class MainMenu(Screen):
 
             case "Settings":
                 pass
+    def left(self):
+        self.app.audio.play_sequence(TONES["error"])

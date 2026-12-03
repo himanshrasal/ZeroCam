@@ -4,6 +4,7 @@ import queue
 from hardware.display import Display
 from hardware.buttons import Buttons
 from hardware.camera import Camera
+from hardware.pwmaudio import PwmAudio
 
 from screens.mainMenu import MainMenu
 from screens.cameraScreen import CameraScreen
@@ -21,6 +22,8 @@ class App:
         self.buttons = Buttons(self)
         self.currentScreen.enter()
         self.currentScreen.update()
+        
+        self.audio = PwmAudio()
 
     def post_button(self, button):
         self.events.put(button)
