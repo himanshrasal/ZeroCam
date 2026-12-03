@@ -24,19 +24,19 @@ class Buttons:
         
         GPIO.add_event_detect(pin, GPIO.FALLING, callback=callback, bouncetime=200)
         
-        
     def shutter(self, channel):
-        self.app.currentScreen.shutter()
+        self.app.post_button("shutter")
 
     def up(self, channel):
-        self.app.currentScreen.up()
+        self.app.post_button("up")
 
     def down(self, channel):
-        self.app.currentScreen.down()
+        self.app.post_button("down")
 
     def left(self, channel):
-        self.app.currentScreen.left()
-        
+        self.app.post_button("left")
+
     def right(self, channel):
-        self.app.currentScreen.right()
+        self.app.post_button("right")
+
         

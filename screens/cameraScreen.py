@@ -12,6 +12,8 @@ titleFont = ImageFont.truetype(
     )
 
 class CameraScreen(Screen):
+    continuous_update = True
+    
     def __init__(self, app):
         self.app = app
         
@@ -22,13 +24,6 @@ class CameraScreen(Screen):
 
         self.gridOn = False
         
-    def enter(self):
-        self.app.camera.configure_photo()
-        self.app.camera.start()
-        
-    def exit(self):
-        self.app.camera.stop()
-
     def update(self):
         frame = self.app.camera.capture_stream()
 
@@ -83,6 +78,13 @@ class CameraScreen(Screen):
 
         draw.line((x, y + h // 3, x + w, y + h // 3), fill=1)
         draw.line((x, y + 2 * h // 3, x + w, y + 2 * h // 3), fill=1)
+        
+    def enter(self):
+        self.app.camera.configure_photo()
+        self.app.camera.start()
+        
+    def exit(self):
+        self.app.camera.stop()
         
     def shutter(self):
         self.app.camera.capture_photo()

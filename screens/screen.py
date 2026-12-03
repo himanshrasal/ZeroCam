@@ -1,4 +1,5 @@
 class Screen:
+    continuous_update = False
     def enter(self):
         pass
     
